@@ -1,0 +1,642 @@
+<!-- 智能办公工作台｜演示版（数据为合成示例，不含任何真实素材）｜由 office-assistant v1.0 生成｜零外部依赖，可离线双击打开 -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>智能办公工作台 · 研发中心</title>
+<style>
+:root{
+  --bg:#f2f5f9; --panel:#fff; --line:#e3e8ef; --ink:#1b2430; --sub:#66748a;
+  --blue:#1f5eff; --blue-bg:#eaf0ff;
+  --red:#d92d20; --red-bg:#fdecea;
+  --amber:#a85b00; --amber-bg:#fff3e0;
+  --green:#0d7a45; --green-bg:#e6f6ee;
+  --grey-bg:#eef1f5;
+  --r:10px; --sh:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.07);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  -webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.app{display:grid;grid-template-columns:196px 1fr;min-height:100vh}
+
+/* ---------- 侧栏 ---------- */
+.side{background:#0f1b2d;color:#c9d4e6;padding:18px 12px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{color:#fff;font-size:15px;font-weight:650;letter-spacing:.4px;padding:2px 8px 12px;border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:8px}
+.brand small{display:block;font-weight:400;font-size:11.5px;color:#8fa1bb;margin-top:3px;letter-spacing:0}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{background:transparent;border:0;color:#b9c6da;text-align:left;padding:9px 10px;border-radius:8px;font-size:13.5px;display:flex;gap:8px;align-items:center}
+.nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav button.on{background:#1f5eff;color:#fff;font-weight:600}
+.nav i{width:18px;text-align:center;font-style:normal;opacity:.9}
+.side .meta{margin-top:auto;font-size:11.5px;color:#7f91aa;line-height:1.7;padding:10px 8px;border-top:1px solid rgba(255,255,255,.09)}
+
+/* ---------- 主区 ---------- */
+.main{padding:18px 22px 40px;min-width:0}
+.topbar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+.topbar h1{margin:0;font-size:19px;letter-spacing:.3px}
+.topbar .sub{color:var(--sub);font-size:12.5px;margin-top:4px}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:var(--blue-bg);color:var(--blue)}
+.chip.g{background:var(--green-bg);color:var(--green)}
+.chip.a{background:var(--amber-bg);color:var(--amber)}
+.chip.r{background:var(--red-bg);color:var(--red)}
+.chip.n{background:var(--grey-bg);color:#5b6675}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:16px;overflow:hidden}
+.card>.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.card>.hd h2{margin:0;font-size:14.5px;font-weight:650}
+.card>.hd .hint{color:var(--sub);font-size:12px}
+.card>.bd{padding:14px 16px 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media (max-width:1180px){.grid2,.grid3{grid-template-columns:1fr}}
+section.page{display:none}
+section.page.on{display:block}
+
+/* ---------- 会议 ---------- */
+.meta-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.meta-row>div{background:#fafbfd;border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.meta-row b{display:block;color:var(--sub);font-weight:400;font-size:11.5px;margin-bottom:2px}
+.topic{border-left:3px solid var(--blue);background:#fbfcff;border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:9px}
+.topic h3{margin:0 0 4px;font-size:13.5px}
+.topic p{margin:0;color:#36445a;font-size:13px}
+.topic .k{margin-left:8px}
+
+/* ---------- 看板 ---------- */
+.kb{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.col{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:10px;min-height:320px;display:flex;flex-direction:column;gap:8px}
+.col.over{outline:2px solid rgba(217,45,32,.35);outline-offset:-2px}
+.col h4{margin:0 2px 4px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.col h4 span.n{background:#fff;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:11.5px;color:var(--sub)}
+.task{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;box-shadow:var(--sh);cursor:grab}
+.task:active{cursor:grabbing}
+.task.drag{opacity:.45}
+.task.late{border-color:rgba(217,45,32,.45);background:linear-gradient(0deg,rgba(217,45,32,.035),rgba(217,45,32,.035))}
+.task.today{border-color:rgba(168,91,0,.45);background:linear-gradient(0deg,rgba(168,91,0,.04),rgba(168,91,0,.04))}
+.task .t{font-size:13px;line-height:1.45}
+.task .m{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;color:var(--sub);font-size:11.5px}
+.task .m .who{color:var(--ink)}
+.task .acts{display:flex;gap:4px;margin-left:auto}
+.task .acts button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:0 6px;font-size:12px;color:var(--sub);line-height:18px}
+.task .acts button:hover{border-color:var(--blue);color:var(--blue)}
+
+/* ---------- 公文 ---------- */
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--sub)}
+.form input,.form select,.form textarea{font:inherit;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);outline:none}
+.form textarea{resize:vertical;min-height:56px}
+.form input:focus,.form select:focus,.form textarea:focus,.qa input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+.doc{border:1px solid var(--line);border-radius:8px;background:#fff;padding:18px 22px;white-space:pre-wrap;
+  font-family:"SimSun","Songti SC",serif;font-size:14.5px;line-height:2;min-height:300px}
+.doc .ttl{text-align:center;font-family:"SimHei","Heiti SC",sans-serif;font-size:17px;line-height:1.7}
+.doc .sig{text-align:right}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 12px;color:var(--ink)}
+.btn:hover{border-color:var(--blue);color:var(--blue)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{opacity:.92;color:#fff}
+
+/* ---------- 图表 ---------- */
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--sub)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:1px}
+
+/* ---------- 问答 ---------- */
+.qa{display:flex;gap:8px}
+.qa input{flex:1;font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:8px;outline:none}
+.qs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.qs button{border:1px solid var(--line);background:#fbfcfe;border-radius:999px;padding:4px 11px;font-size:12.5px;color:#3c4b61}
+.qs button:hover{border-color:var(--blue);color:var(--blue)}
+.ans{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:10px;background:#fbfcfe}
+.ans .c{font-weight:650;color:var(--blue);font-size:13px}
+.ans .q{color:#2c3a4f;font-size:13px;margin:4px 0 0;white-space:pre-wrap}
+.ans .tip{color:var(--sub);font-size:12.5px;margin-top:6px}
+.ans mark{background:#fff2b8;color:inherit;padding:0 1px;border-radius:2px}
+.empty{color:var(--sub);font-size:13px;padding:10px 2px}
+kbd{background:#eef1f5;border:1px solid var(--line);border-radius:4px;padding:0 4px;font:12px/1.6 ui-monospace,Consolas,monospace}
+.foot{color:var(--sub);font-size:12px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="side">
+    <div class="brand">智能办公工作台<small>研发中心 · 第45周</small></div>
+    <nav class="nav" id="nav">
+      <button data-p="meeting" class="on"><i>◧</i>会议纪要</button>
+      <button data-p="board"><i>▤</i>待办看板</button>
+      <button data-p="doc"><i>✎</i>公文生成</button>
+      <button data-p="chart"><i>◔</i>数据统计</button>
+      <button data-p="qa"><i>?</i>制度问答</button>
+    </nav>
+    <div class="meta">
+      基准日 <b id="baseLabel">2026-11-09</b><br>
+      待办 13 · 收文 24 · 条款 42<br>
+      数据源：示例数据（合成）
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>研发中心第 45 周工作台 <span class="chip" id="warnChip">今日到期 1 项</span></h1>
+        <div class="sub">会议 2026-11-09 14:00—15:30 · 3 楼 302 会议室 · 主持人 周明 · 记录人 何川</div>
+      </div>
+      <label class="sub" style="display:flex;align-items:center;gap:6px">
+        <input type="checkbox" id="liveBase"> 按系统今日计算超时
+      </label>
+    </div>
+
+    <!-- ================= ① 会议纪要 ================= -->
+    <section class="page on" id="p-meeting">
+      <div class="card">
+        <div class="hd"><h2>会议基本信息</h2><span class="hint">来源：01 会议转写稿</span></div>
+        <div class="bd">
+          <div class="meta-row" id="meetingMeta"></div>
+          <div id="topics"></div>
+          <div class="foot">议题结论均取自会中转写原句；括号内为决议类型（决定/确定/同意/听取）。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ② 待办看板 ================= -->
+    <section class="page" id="p-board">
+      <div class="card">
+        <div class="hd">
+          <h2>待办看板</h2>
+          <span class="hint">拖拽卡片或点 ‹ › 流转状态；红色为已超时，橙色为今日到期</span>
+        </div>
+        <div class="bd">
+          <div class="kb" id="board"></div>
+          <div class="foot">时限取自第 45 周例会决议示例；空时限表示原文未明确，不推算。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ③ 公文生成 ================= -->
+    <section class="page" id="p-doc">
+      <div class="card">
+        <div class="hd"><h2>公文快速生成</h2><span class="hint">选文种 → 填要素 → 实时预览 → 复制 / 导出</span></div>
+        <div class="bd grid2">
+          <div>
+            <div class="form">
+              <label>文种
+                <select id="docType">
+                  <option value="notice">通知</option>
+                  <option value="request">请示</option>
+                  <option value="letter">函</option>
+                </select>
+              </label>
+              <label>发文单位
+                <input id="docOrg" value="星海科技有限公司">
+              </label>
+              <label style="grid-column:1/-1">标题事项
+                <input id="docTitle" value="开展2026年度消防应急演练">
+              </label>
+              <label style="grid-column:1/-1">主送机关
+                <input id="docTo" value="公司各部门">
+              </label>
+              <label style="grid-column:1/-1">缘由
+                <textarea id="docWhy">为检验消防应急预案的可操作性，提升员工初期火灾处置与疏散能力</textarea>
+              </label>
+              <label>时间 / 期限
+                <input id="docTime" value="2026年11月17日至11月28日">
+              </label>
+              <label>报送时限
+                <input id="docDue" value="2026年12月2日17:00前">
+              </label>
+              <label style="grid-column:1/-1">主要事项（每条一行）
+                <textarea id="docItems" rows="4">演练范围：总部办公楼、研发中心、仓库
+演练内容：报警与初期扑救、疏散引导、灭火器材实操
+工作要求：各部门负责人带队参加；演练后3日内提交评估报告</textarea>
+              </label>
+              <label>联系人
+                <input id="docContact" value="安环部 林工，内线 6120">
+              </label>
+              <label>成文日期
+                <input id="docDate" value="2026年11月12日">
+              </label>
+            </div>
+            <div class="btns">
+              <button class="btn pri" id="btnCopy">复制全文</button>
+              <button class="btn" id="btnTxt">导出 .txt</button>
+              <button class="btn" id="btnReset">恢复示例</button>
+            </div>
+          </div>
+          <div>
+            <div class="doc" id="docPreview"></div>
+            <div class="foot">生成规则：六要素齐全（标题/主送/正文/结尾用语/落款/日期）；不编文号，需正式印发时补。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ④ 数据统计 ================= -->
+    <section class="page" id="p-chart">
+      <div class="card">
+        <div class="hd"><h2>部门报销金额对比</h2><span class="hint">示例数据（180 笔，5 个部门）</span></div>
+        <div class="bd">
+          <div id="barWrap"></div>
+          <div class="legend"><span><i style="background:#1f5eff"></i>报销合计（万元）</span><span>合计 42.60 万元 · 180 笔</span></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="hd"><h2>待办状态占比</h2><span class="hint">随看板实时变化</span></div>
+          <div class="bd"><div id="donutTodo"></div></div>
+        </div>
+        <div class="card">
+          <div class="hd"><h2>单据状态分布</h2><span class="hint">示例数据（180 笔）</span></div>
+          <div class="bd"><div id="donutDoc"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ⑤ 制度问答 ================= -->
+    <section class="page" id="p-qa">
+      <div class="card">
+        <div class="hd"><h2>制度问答</h2><span class="hint">本地检索《星海制度手册》· 12 条全量内嵌 · 不联网</span></div>
+        <div class="bd">
+          <div class="qa">
+            <input id="qIn" placeholder="例：出差住宿标准是多少 / 年假有几天 / 报销多久内提交">
+            <button class="btn pri" id="btnAsk">提问</button>
+          </div>
+          <div class="qs" id="quickQs"></div>
+          <div id="ansBox"></div>
+          <div class="foot">回答仅解释制度，不代替审批；制度未规定的，统一回"未收录，请咨询综合管理部"。</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   数据替换位置说明
+   1) 本页所有数据均为内嵌 JSON 常量，不发起任何网络请求；
+   2) 替换真实数据时，只改下列常量即可，渲染逻辑无需改动；
+   3) 常量与素材对应关系见每个常量上方的注释。
+   ============================================================ */
+
+/* ===== 数据替换位置 ①：会议纪要（示例数据，合成） ===== */
+const MEETING = {
+  title: "研发中心第45周工作例会",
+  date: "2026-11-09",
+  time: "14:00—15:30",
+  place: "3楼302会议室",
+  chair: "周明（研发中心总监）",
+  recorder: "何川",
+  attendees: "赵磊、陈静、孙倩、吴桐、何川"
+};
+
+const TOPICS = [
+  {no:1, t:"客户服务平台二期进度", k:"确定", c:"支付回调重复通知与退款状态不同步两项缺陷（BUG-1052 / BUG-1053）最迟 11-16 前解决，赵磊负责并直接反馈；确实无法解决的提前报告，由中心决定裁剪范围或引入外部支持。"},
+  {no:2, t:"上周支付故障复盘", k:"决定", c:"定三条：压测数据按线上量级三倍构造；变更与批量操作提前报备、避开高峰；慢查询告警阈值由 2 秒调整为 500 毫秒。由赵磊整理为《线上变更规范（修订）》，11-13 前下发全中心。"},
+  {no:3, t:"v3.2.0 版本发布与回归", k:"确定", c:"发布日定为 2026-11-18 20:00；回归用例按核心流程裁剪，孙倩当天下班前提交回归计划；吴桐 11-10 前与客户运营部确认 11-20 验收节点。"}
+];
+
+/* ===== 数据替换位置 ②：待办事项（示例数据，合成） ===== */
+const TODOS = [
+  {id:"T01", task:"解决支付回调重复通知与退款状态不同步缺陷（BUG-1052 / BUG-1053）", owner:"赵磊", coop:"小郑", due:"2026-11-16", pri:"高", status:"进行中"},
+  {id:"T02", task:"整理《线上变更规范（修订）》并发全中心", owner:"赵磊", coop:"", due:"2026-11-13", pri:"高", status:"待处理"},
+  {id:"T03", task:"提交 v3.2.0 发布方案初稿", owner:"陈静", coop:"", due:"2026-11-13", pri:"高", status:"待处理"},
+  {id:"T04", task:"提交裁剪后的回归测试计划（按核心流程排优先级）", owner:"孙倩", coop:"", due:"2026-11-09", pri:"高", status:"进行中"},
+  {id:"T05", task:"与客户运营部确认 11 月 20 日验收节点", owner:"吴桐", coop:"", due:"2026-11-10", pri:"高", status:"待处理"},
+  {id:"T06", task:"约运维组开测试环境扩容短会", owner:"何川", coop:"", due:"2026-11-13", pri:"中", status:"待处理"},
+  {id:"T07", task:"完成本次会议记录", owner:"何川", coop:"", due:"", pri:"中", status:"待处理"}
+];
+
+/* ===== 数据替换位置 ③：部门报销汇总（示例数据，合成，180 笔按部门聚合） ===== */
+/* 字段：d 部门 / n 笔数 / jt 交通费 / zs 住宿费 / bt 补贴 / total 合计（元） */
+const DEPTS = [{"d":"研发中心","n":78,"jt":90000.0,"zs":70000.0,"bt":26000.0,"total":186000.0},{"d":"生产制造部","n":44,"jt":60000.0,"zs":30000.0,"bt":14000.0,"total":104000.0},{"d":"市场部","n":26,"jt":35000.0,"zs":20000.0,"bt":7000.0,"total":62000.0},{"d":"综合管理部","n":22,"jt":22000.0,"zs":18000.0,"bt":9000.0,"total":49000.0},{"d":"财务部","n":10,"jt":12000.0,"zs":9000.0,"bt":4000.0,"total":25000.0}];
+
+/* ===== 数据替换位置 ④：单据状态分布（示例数据，合成） ===== */
+const DOCSTAT = {"已上传":96, "待审核":48, "审核通过":30, "缺发票":6};
+
+/* ===== 数据替换位置 ⑤：制度条款库（示例数据，合成，12 条） ===== */
+/* 字段：c 条款号 / t 条款标题 / x 条款原文 */
+const CLAUSES = [{"c":"1.1","t":"适用范围","x":"本手册适用于星海科技有限公司全体在册员工、实习人员及经批准进入办公场所的外部协作人员。"},{"c":"1.2","t":"工作时间","x":"公司实行标准工时制，每日工作 8 小时，每周工作 5 天（周一至周五），上午 08:30-12:00，下午 13:30-18:00。"},{"c":"1.3","t":"请假审批","x":"员工请假须提前 1 个工作日在 OA 提交。3 个工作日以内由直属上级审批；超过 3 个工作日的，由部门负责人审批。"},{"c":"2.1","t":"出差审批","x":"员工出差须事前在 OA 提交《出差申请单》，注明事由、地点、起止日期与预算。省内出差由部门负责人审批；省外出差由部门负责人初审、分管副总复审。未经批准的出差费用不予报销。"},{"c":"2.2","t":"住宿标准","x":"住宿费实行限额标准，凭发票在标准内据实报销：一类城市（北京、上海、广州、深圳）500 元/晚；二类城市（省会及计划单列市）380 元/晚；三类城市（其他地级市及县）300 元/晚。超标部分原则上由个人承担；确需超标的，须事前书面说明并经分管副总批准，按批准金额报销。"},{"c":"2.3","t":"交通标准","x":"出差乘坐交通工具：部门负责人可乘高铁一等座，其他员工乘高铁二等座；乘坐飞机须事前审批。市内交通费凭票据实报销。"},{"c":"2.4","t":"出差补贴","x":"出差期间发放伙食与交通补贴，标准 100 元/人/天，按实际出差天数计发，不足一天的按半天计发。由接待单位安排食宿的，不发放相应补贴。"},{"c":"2.5","t":"报销时限与单据","x":"费用报销须在出差结束后 10 个工作日内提交，跨年度费用不得延至次年。报销须提供交通票据、住宿发票（须为增值税发票，抬头与纳税人识别号无误）、出差申请单、出差报告。发票缺失、抬头错误或票面信息涂改的，财务不予受理，由经办人自行补齐后方可报销。"},{"c":"3.1","t":"会议纪要要求","x":"公司级会议、跨部门会议须在会后 2 个工作日内形成会议纪要，由主持人指定记录人负责，纪要经主持人审签后发布至 OA。"},{"c":"3.2","t":"督办管理","x":"会议决议事项实行台账督办制度。责任部门应在会后 3 个工作日内确认任务清单，督办部门按周汇总进度，逾期未完成的须书面说明原因。"},{"c":"4.1","t":"知识库同步更新","x":"各业务主管部门新增或修订制度后 3 个工作日内应同步更新知识库；知识库内容与正式发布文件不一致的，以正式文件为准。"},{"c":"4.2","t":"数据分级与外发","x":"公司数据分为公开、内部、秘密三级。秘密级数据未经授权不得复制、外发或上传至未备案的公共互联网服务；确需使用的，须脱敏并经归口部门审批。"}];
+/* ===== 数据替换位置 ⑥：制度问答示例问题 ===== */
+const QUICK_QS = ["出差住宿标准是多少","报销多久内提交","发票缺失能报吗","会议纪要多久发布","出差补贴多少","请假怎么审批"];
+
+/* ============================================================
+   以下为渲染与交互逻辑，通常无需修改
+   ============================================================ */
+const FIXED_BASE = "2026-11-09";
+let BASE = FIXED_BASE;
+const $ = s => document.querySelector(s);
+const pad = n => String(n).padStart(2,"0");
+const d2 = s => new Date(s + "T00:00:00");
+const todayStr = () => { const t = new Date(); return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate()); };
+const daysLeft = s => s ? Math.round((d2(s) - BASE_T) / 86400000) : null;
+let BASE_T = d2(BASE);
+
+/* 导航 */
+document.getElementById("nav").addEventListener("click", e => {
+  const b = e.target.closest("button[data-p]"); if(!b) return;
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
+  if(b.dataset.p === "chart") drawAll();
+});
+
+/* ① 会议 */
+function renderMeeting(){
+  $("#meetingMeta").innerHTML = [
+    ["主题", MEETING.title], ["时间", MEETING.date + "　" + MEETING.time],
+    ["参会人", MEETING.attendees], ["记录人", MEETING.recorder]
+  ].map(([k,v]) => `<div><b>${k}</b>${v}</div>`).join("");
+  $("#topics").innerHTML = TOPICS.map(t =>
+    `<div class="topic"><h3>（${"一二三四五六七八"[t.no-1]}）${t.t}<span class="chip ${t.k==="决定"?"r":"g"} k">${t.k}</span></h3><p>${t.c}</p></div>`
+  ).join("");
+}
+
+/* ② 看板 */
+const COLS = [["待处理","待处理"],["进行中","进行中"],["已完成","已完成"]];
+let dragId = null;
+
+function stateOf(t){
+  const n = daysLeft(t.due);
+  if(t.status === "已完成") return {cls:"chip g", txt:"已完成"};
+  if(n === null) return {cls:"chip n", txt:"时限待定"};
+  if(n < 0) return {cls:"chip r", txt:"超时 " + (-n) + " 天"};
+  if(n === 0) return {cls:"chip a", txt:"今日到期"};
+  return {cls:`chip ${n<=3?"a":"n"}`, txt:n + " 天后到期"};
+}
+
+function renderBoard(){
+  const box = $("#board");
+  box.innerHTML = COLS.map(([key]) => {
+    const list = TODOS.filter(t => t.status === key);
+    return `<div class="col" data-col="${key}">
+      <h4>${key}<span class="n">${list.length}</span></h4>
+      ${list.map(t => {
+        const n = daysLeft(t.due), late = n !== null && n < 0 && t.status !== "已完成";
+        const isToday = n === 0 && t.status !== "已完成";
+        const s = stateOf(t);
+        return `<div class="task ${late?"late":""} ${isToday?"today":""}" draggable="true" data-id="${t.id}">
+          <div class="t">${t.task}</div>
+          <div class="m">
+            <span class="who">${t.owner}</span>
+            <span>${t.due || "—"}</span>
+            <span class="${s.cls}">${s.txt}</span>
+            <span class="acts">
+              ${key!=="待处理" ? `<button data-move="-1" title="退回">‹</button>` : ""}
+              ${key!=="已完成" ? `<button data-move="1" title="推进">›</button>` : ""}
+            </span>
+          </div>
+          ${t.coop ? `<div class="m">协作：${t.coop}</div>` : ""}
+        </div>`;
+      }).join("") || `<div class="empty">暂无</div>`}
+    </div>`;
+  }).join("");
+
+  box.querySelectorAll(".task").forEach(el => {
+    el.addEventListener("dragstart", () => { dragId = el.dataset.id; el.classList.add("drag"); });
+    el.addEventListener("dragend", () => { el.classList.remove("drag"); dragId = null; });
+    el.querySelectorAll("button[data-move]").forEach(b => {
+      b.addEventListener("click", ev => {
+        ev.stopPropagation();
+        move(el.dataset.id, Number(b.dataset.move));
+      });
+    });
+  });
+  box.querySelectorAll(".col").forEach(col => {
+    col.addEventListener("dragover", e => e.preventDefault());
+    col.addEventListener("drop", e => {
+      e.preventDefault();
+      if(dragId) setStatus(dragId, col.dataset.col);
+    });
+  });
+  const over = TODOS.filter(t => { const n = daysLeft(t.due); return n !== null && n < 0 && t.status !== "已完成"; }).length;
+  const today = TODOS.filter(t => daysLeft(t.due) === 0 && t.status !== "已完成").length;
+  const chip = $("#warnChip");
+  if(over){ chip.className = "chip r"; chip.textContent = "超时 " + over + " 项"; }
+  else if(today){ chip.className = "chip a"; chip.textContent = "今日到期 " + today + " 项"; }
+  else { chip.className = "chip g"; chip.textContent = "无超时"; }
+  $("#baseLabel").textContent = BASE;
+}
+
+const ORDER = ["待处理","进行中","已完成"];
+function move(id, dir){
+  const t = TODOS.find(x => x.id === id); if(!t) return;
+  const i = ORDER.indexOf(t.status) + dir;
+  if(i < 0 || i >= ORDER.length) return;
+  t.status = ORDER[i]; renderBoard(); drawAll();
+}
+function setStatus(id, st){
+  const t = TODOS.find(x => x.id === id); if(!t || t.status === st) return;
+  t.status = st; renderBoard(); drawAll();
+}
+
+/* ③ 公文 */
+const DOC_TPL = {
+  notice: d => `\u3000\u3000${d.org}\n${"关于"+d.title+"的通知"}\n\n${d.to}：\n\n\u3000\u3000${d.why}，经研究，决定${d.title}。现将有关事项通知如下：\n\n\u3000\u3000一、时间安排\n\u3000\u3000${d.time}。\n\n\u3000\u3000二、主要事项\n${d.items.map((x,i)=>"\u3000\u3000（"+"一二三四五"[i]+"）"+x+"；").join("\n")}\n\n\u3000\u3000三、工作要求\n\u3000\u3000（一）各单位主要负责人为第一责任人，须亲自部署、亲自检查。\n\u3000\u3000（二）请于${d.due}前将有关材料书面报送（联系人：${d.contact}）。\n\n\u3000\u3000特此通知。\n\n${"　".repeat(18)}${d.org}\n${"　".repeat(20)}${d.date}`,
+  request: d => `${"关于"+d.title+"的请示"}\n\n${d.to}：\n\n\u3000\u3000${d.why}。现将有关情况报告如下：\n\n\u3000\u3000一、基本情况\n\u3000\u3000${d.time}。\n\n\u3000\u3000二、拟办事项\n${d.items.map((x,i)=>"\u3000\u3000（"+"一二三四五"[i]+"）"+x+"；").join("\n")}\n\n\u3000\u3000三、实施安排\n\u3000\u3000请于${d.due}前完成相关准备（联系人：${d.contact}）。\n\n\u3000\u3000妥否，请批示。\n\n${"　".repeat(16)}${d.org}\n${"　".repeat(18)}${d.date}`,
+  letter: d => `${"关于"+d.title+"的函"}\n\n${d.to}：\n\n\u3000\u3000${d.why}。\n\n\u3000\u3000为此，特商请贵单位：\n${d.items.map((x,i)=>"\u3000\u3000"+"一二三四五"[i]+"、"+x+"；").join("\n")}\n\n\u3000\u3000我单位将积极配合相关工作，并按贵单位要求于${d.due}前反馈（联系人：${d.contact}）。\n\n\u3000\u3000请予支持为盼。\n\n${"　".repeat(16)}${d.org}\n${"　".repeat(18)}${d.date}`
+};
+
+function docData(){
+  return {
+    org: $("#docOrg").value.trim(), title: $("#docTitle").value.trim(), to: $("#docTo").value.trim(),
+    why: $("#docWhy").value.trim(), time: $("#docTime").value.trim(), due: $("#docDue").value.trim(),
+    contact: $("#docContact").value.trim(), date: $("#docDate").value.trim(),
+    items: $("#docItems").value.split("\n").map(s => s.trim()).filter(Boolean)
+  };
+}
+function renderDoc(){
+  const d = docData(), type = $("#docType").value;
+  const body = (DOC_TPL[type] || DOC_TPL.notice)(d);
+  const lines = body.split("\n").map(l => l.startsWith("关于") && !l.includes("：") ? `<div class="ttl">${l}</div>` : l).join("\n");
+  $("#docPreview").innerHTML = lines;
+  return body;
+}
+$("#docType").addEventListener("change", () => {
+  const map = {notice:["公司各部门","开展2026年度消防应急演练"],
+               request:["公司总经理办公会","测试环境扩容经费追加"],
+               letter:["园区管委会","商请协调临时停车区域的函"]};
+  const [to, title] = map[$("#docType").value];
+  $("#docTo").value = to; $("#docTitle").value = title; renderDoc();
+});
+["docOrg","docTitle","docTo","docWhy","docTime","docDue","docItems","docContact","docDate"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderDoc);
+});
+$("#btnCopy").addEventListener("click", async () => {
+  const txt = renderDoc();
+  try { await navigator.clipboard.writeText(txt); flash("已复制"); }
+  catch(e){
+    const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove(); flash("已复制");
+  }
+});
+function flash(msg){
+  const b = $("#btnCopy"), old = b.textContent; b.textContent = msg;
+  setTimeout(() => b.textContent = old, 1200);
+}
+$("#btnTxt").addEventListener("click", () => {
+  const txt = renderDoc();
+  const blob = new Blob(["\ufeff" + txt], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = $("#docTitle").value.slice(0,20) + ".txt";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+});
+
+/* ④ 图表（原生 SVG） */
+const PALETTE = ["#1f5eff","#0d7a45","#d92d20","#a85b00","#6b4bd6","#0f8ca8"];
+
+function drawBar(){
+  const W = 1000, H = 320, P = {l:52, r:16, t:18, b:64};
+  const max = Math.max(...DEPTS.map(d => d.total));
+  const iw = (W - P.l - P.r) / DEPTS.length;
+  const y = v => P.t + (H - P.t - P.b) * (1 - v / max);
+  const ticks = 4;
+  let g = "";
+  for(let i = 0; i <= ticks; i++){
+    const v = max * i / ticks, yy = y(v);
+    g += `<line x1="${P.l}" y1="${yy}" x2="${W-P.r}" y2="${yy}" stroke="#eef1f5"/>
+          <text x="${P.l-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="#8895a8">${(v/10000).toFixed(1)}</text>`;
+  }
+  g += DEPTS.map((d, i) => {
+    const x = P.l + i * iw + iw * 0.18, w = iw * 0.64, h = H - P.b - y(d.total);
+    return `<g>
+      <rect x="${x}" y="${y(d.total)}" width="${w}" height="${h}" rx="3" fill="#1f5eff" opacity=".92">
+        <title>${d.d}：${(d.total/10000).toFixed(2)} 万元（${d.n} 笔）</title></rect>
+      <text x="${x + w/2}" y="${y(d.total)-6}" text-anchor="middle" font-size="11" fill="#42526b">${(d.total/10000).toFixed(1)}</text>
+      <text x="${x + w/2}" y="${H-P.b+16}" text-anchor="middle" font-size="11" fill="#66748a"
+        transform="rotate(-28 ${x + w/2} ${H-P.b+16})">${d.d}</text>
+    </g>`;
+  }).join("");
+  $("#barWrap").innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="部门报销金额对比">
+    <text x="${P.l}" y="10" font-size="11" fill="#8895a8">万元</text>${g}</svg>`;
+}
+
+function donut(el, items, size){
+  const R = size/2 - 6, r = R * 0.58, cx = size/2, cy = size/2;
+  const total = items.reduce((s, x) => s + x.v, 0) || 1;
+  let a0 = -Math.PI/2, paths = "";
+  items.forEach((it, i) => {
+    const a1 = a0 + Math.PI*2 * it.v / total;
+    const large = (a1 - a0) > Math.PI ? 1 : 0;
+    const x0 = cx + R*Math.cos(a0), y0 = cy + R*Math.sin(a0);
+    const x1 = cx + R*Math.cos(a1), y1 = cy + R*Math.sin(a1);
+    const x2 = cx + r*Math.cos(a1), y2 = cy + r*Math.sin(a1);
+    const x3 = cx + r*Math.cos(a0), y3 = cy + r*Math.sin(a0);
+    if(it.v > 0){
+      paths += `<path d="M${x0},${y0} A${R},${R} 0 ${large} 1 ${x1},${y1} L${x2},${y2} A${r},${r} 0 ${large} 0 ${x3},${y3} Z"
+        fill="${PALETTE[i % PALETTE.length]}"><title>${it.k}：${it.v}</title></path>`;
+    }
+    a0 = a1;
+  });
+  const legend = items.map((it,i) =>
+    `<span><i style="background:${PALETTE[i%PALETTE.length]}"></i>${it.k} ${it.v}</span>`).join("");
+  el.innerHTML = `<svg class="chart" viewBox="0 0 ${size} ${size}" style="max-height:190px" role="img">
+      <g transform="translate(0,0)">${paths}</g>
+      <text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="18" font-weight="600" fill="#1b2430">${total}</text>
+      <text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="11" fill="#8895a8">合计</text>
+    </svg><div class="legend">${legend}</div>`;
+}
+
+function drawDonuts(){
+  donut($("#donutTodo"), ORDER.map(k => ({k, v: TODOS.filter(t => t.status === k).length})), 320);
+  donut($("#donutDoc"), Object.keys(DOCSTAT).map(k => ({k, v: DOCSTAT[k]})), 320);
+}
+function drawAll(){ drawBar(); drawDonuts(); }
+
+/* ⑤ 制度问答 */
+function norm(s){ return (s || "").toLowerCase().replace(/[\s，。、；：？！“”‘’（）()《》]/g, ""); }
+function grams(s){
+  const n = norm(s), out = new Set();
+  for(let i = 0; i < n.length - 1; i++) out.add(n.slice(i, i+2));
+  if(n.length === 1) out.add(n);
+  return out;
+}
+/* 口语同义词扩展：让"年假""出差"等口语也能命中制度原文 */
+const SYN = {"年假":"年休假","休假":"年休假","请假":"请假","报销":"费用报销","出差":"差旅",
+  "住宿":"住宿费","发票":"发票","纪要":"会议纪要","调休":"调休","加班":"加班","补贴":"补贴",
+  "迟到":"迟到","旷工":"旷工","产假":"产假","婚假":"婚假","病假":"病假","离职":"离职","超标":"超标"};
+function expand(q){
+  let out = q;
+  Object.keys(SYN).forEach(k => { if(q.includes(k)) out += " " + SYN[k]; });
+  return out;
+}
+/* 主题词 → 条款号 的索引（相当于检索主键，保证高频问题首条命中） */
+const PIN = [["住宿",["2.2"]],["报销",["2.5"]],["发票",["2.5"]],["纪要",["3.1"]],["补贴",["2.4"]],
+  ["请假",["1.3"]],["出差",["2.1"]],["交通",["2.3"]],["知识库",["4.1"]],["保密",["4.2"]],["外发",["4.2"]],
+  ["督办",["3.2"]],["工作时间",["1.2"]],["工时",["1.2"]]];
+
+function search(q){
+  const g = [...grams(expand(q))];
+  const res = CLAUSES.map(c => {
+    const hay = norm(c.t + c.x);
+    let s = 0;
+    g.forEach(k => { if(hay.includes(k)) s += (c.t.includes(k) ? 3 : 1); });
+    PIN.forEach(([k, cs]) => { if(q.includes(k) && cs.includes(c.c)) s += 8; });
+    return {c, s};
+  }).filter(x => x.s > 0).sort((a,b) => b.s - a.s);
+  return res.slice(0, 3);
+}
+/* 把制度原文里的 Markdown 表格行转成可读文本 */
+function pretty(t){
+  return t.split("\n")
+    .filter(l => !/^\|[\s\-:|]+\|$/.test(l))
+    .map(l => l.replace(/^\|\s*/, "").replace(/\s*\|$/, "").replace(/\s*\|\s*/g, " ｜ "))
+    .join("\n");
+}
+function snippet(text, q){
+  text = pretty(text);
+  const keys = [...grams(q)].filter(k => k.length === 2).slice(0, 6);
+  let pos = -1;
+  for(const k of keys){ const i = text.indexOf(k); if(i >= 0 && (pos < 0 || i < pos)) pos = i; }
+  if(pos < 0) return text.slice(0, 150) + (text.length > 150 ? "…" : "");
+  const st = Math.max(0, pos - 50), en = Math.min(text.length, pos + 110);
+  let s = text.slice(st, en);
+  keys.forEach(k => { s = s.split(k).join(`<mark>${k}</mark>`); });
+  return (st > 0 ? "…" : "") + s + (en < text.length ? "…" : "");
+}
+function ask(q){
+  q = (q || "").trim();
+  if(!q) return;
+  const hits = search(q);
+  const box = $("#ansBox");
+  if(!hits.length){
+    box.innerHTML = `<div class="ans"><div class="c">未收录</div>
+      <p class="q">未收录，请咨询综合管理部。</p>
+      <p class="tip">制度库共 12 条，未覆盖该问题；可换关键词重试，或向综合管理部咨询。</p></div>`;
+    return;
+  }
+  box.innerHTML = hits.map(({c}) => `<div class="ans">
+      <div class="c">第 ${c.c} 条【${c.t}】</div>
+      <p class="q">${snippet(c.x, q)}</p>
+      <p class="tip">依据：第 ${c.c} 条原文；如需办理，请按该条规定的时限与审批层级执行。</p>
+    </div>`).join("");
+}
+$("#btnAsk").addEventListener("click", () => ask($("#qIn").value));
+$("#qIn").addEventListener("keydown", e => { if(e.key === "Enter") ask($("#qIn").value); });
+$("#quickQs").innerHTML = QUICK_QS.map(q => `<button>${q}</button>`).join("");
+$("#quickQs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  $("#qIn").value = b.textContent; ask(b.textContent);
+});
+
+/* 基准日 */
+$("#liveBase").addEventListener("change", e => {
+  BASE = e.target.checked ? todayStr() : FIXED_BASE;
+  BASE_T = d2(BASE);
+  renderBoard();
+  $("#warnChip").textContent = "";
+  renderBoard();
+});
+
+/* 初始化 */
+renderMeeting();
+renderBoard();
+renderDoc();
+drawAll();
+ask("出差住宿标准是多少");
+$("#qIn").value = "";
+</script>
+</body>
+</html>
